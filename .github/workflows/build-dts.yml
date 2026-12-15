@@ -2,19 +2,17 @@ name: Decompile DTs (No Modify)
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'dtb/original/**'
-      - 'scripts/**'
-      - '.github/workflows/**'
 
 jobs:
   decompile:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout source
+        uses: actions/checkout@v7
 
-      - name: Install dtc
+      - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y device-tree-compiler
@@ -25,13 +23,20 @@ jobs:
           dtc -I dtb -O dts -o out/meson-gxl-s905l3b-m302a.dts \
             dtb/original/meson-gxl-s905l3b-m302a.dtb
 
-      - name: Show CMA node (read-only)
+      - name: Check output files
+        run: |
+          ls -la out/
+          stat out/meson-gxl-s905l3b-m302a.dts
+
+      - name: Print CMA node
         run: |
           echo "=== CMA node in decompiled DTS ==="
           grep -A4 'linux,cma' out/meson-gxl-s905l3b-m302a.dts || echo "linux,cma node not found"
 
       - name: Upload decompiled DTS
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: dtb-decompiled
+          name: meson-gxl-s905l3b-m302a
           path: out/meson-gxl-s905l3b-m302a.dts
+          archive: false
+          if-no-files-found: error
