@@ -12,10 +12,10 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v7
 
-      - name: Install dtc (device-tree-compiler)
+      - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y device-tree-compiler
+          sudo apt-get install -y device-tree-compiler zip
 
       - name: Compile DTS → DTB
         run: |
@@ -31,17 +31,25 @@ jobs:
           echo "=== Memory node ==="
           grep -A2 'memory@' out/board-verified.dts || echo "memory node not found"
 
-      - name: Check output files before upload
+      - name: Check output files
         run: |
           ls -la out/
           stat out/meson-gxl-s905l3b-m302a.dtb
           stat out/board-verified.dts
 
-      - name: Upload artifacts
+      - name: Pack to dtb.zip
+        run: |
+          cd out
+          zip -9 -r ../dtb.zip .
+
+      - name: Upload zip
         uses: actions/upload-artifact@v7
+        id: upload_dtb
         with:
           name: dtb
-          path: |
-            out/meson-gxl-s905l3b-m302a.dtb
-            out/board-verified.dts
+          path: dtb.zip
           if-no-files-found: error
+
+      - name: Print direct URL
+        run: |
+          echo "URL: ${{ steps.upload_dtb.outputs.artifact-url }}"
