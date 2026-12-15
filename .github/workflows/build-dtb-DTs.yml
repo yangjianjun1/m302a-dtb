@@ -1,5 +1,4 @@
-name: Decompile DTs (No Modify)
-
+name: dtb-DTs
 on:
   workflow_dispatch:
 
