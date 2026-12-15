@@ -2,10 +2,6 @@ name: Build DTB
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'dtb/original/**'
-      - '.github/workflows/**'
 
 jobs:
   build:
