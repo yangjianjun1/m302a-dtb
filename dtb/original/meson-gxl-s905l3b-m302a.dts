@@ -5,7 +5,7 @@
 #include "meson-gx-p23x-q20x.dtsi"
 
 / {
-	model = "MBH-M302A (S905L3B, no mt7668, CMA 64M)";
+	model = "MBH-M302A";
 	compatible = "amlogic,mbh-m302a", "amlogic,s905l3b", "amlogic,meson-gxl";
 
 	reserved-memory {
@@ -13,7 +13,6 @@
 		#size-cells = <2>;
 		ranges;
 
-		/* CMA 64MiB, default cma pool */
 		linux_cma: linux,cma {
 			compatible = "shared-dma-pool";
 			reusable;
@@ -24,7 +23,6 @@
 	};
 };
 
-/* 以太网：M302A 百兆有线保留，不改动 */
 &ethmac {
 	status = "okay";
 	phy-handle = <&eth_phy>;
@@ -37,25 +35,15 @@
 	};
 };
 
-/* HDMI 保持使能，GXL 标准 dw-hdmi，适配主线 phy */
 &hdmi_tx {
 	status = "okay";
 	phys = <&hdmi_tx_phy>;
 };
 
-/* 禁用/移除 mt7668 相关：如果原始板文件有 sdio wifi、usb wifi mt7668 节点，直接 status = "disabled" 或删掉 */
 &sdio {
-	/* 如果原有 mt7668 挂在 sdio 下，这里关闭对应子节点；若无则保留默认 */
 	status = "okay";
 };
 
-/* eMMC 存储保留，M302A 内置 eMMC */
 &sd_emmc_a {
 	status = "okay";
 };
-
-/* 如果你原始 dts 里有 mt7668 usb / sdio 子节点，示例写法（按需删掉）
-mt7668@... {
-    status = "disabled";
-};
-*/
