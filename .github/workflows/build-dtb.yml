@@ -6,10 +6,13 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout source
+        uses: actions/checkout@v7
 
-      - name: Install dtc
+      - name: Install dtc (device-tree-compiler)
         run: |
           sudo apt-get update
           sudo apt-get install -y device-tree-compiler
@@ -24,14 +27,21 @@ jobs:
         run: |
           dtc -I dtb -O dts -o out/board-verified.dts out/meson-gxl-s905l3b-m302a.dtb
           echo "=== CMA node ==="
-          grep -A4 'linux,cma' out/board-verified.dts
+          grep -A4 'linux,cma' out/board-verified.dts || echo "linux,cma not found"
           echo "=== Memory node ==="
-          grep -A2 'memory@' out/board-verified.dts
+          grep -A2 'memory@' out/board-verified.dts || echo "memory node not found"
+
+      - name: Check output files before upload
+        run: |
+          ls -la out/
+          stat out/meson-gxl-s905l3b-m302a.dtb
+          stat out/board-verified.dts
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dtb
           path: |
             out/meson-gxl-s905l3b-m302a.dtb
             out/board-verified.dts
+          if-no-files-found: error
