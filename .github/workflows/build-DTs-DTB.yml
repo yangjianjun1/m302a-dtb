@@ -1,4 +1,4 @@
-name: Build DTB Release
+name: Build DTs-DTB Release
 
 on:
   workflow_dispatch:
