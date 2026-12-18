@@ -19,8 +19,11 @@ jobs:
       - name: Decompile original DTB → DTS
         run: |
           mkdir -p out
-          dtc -I dtb -O dts -o out/meson-gxl-s905l3b-m302a.dts \
+          # -f 强制输出，跳过节点名校验错误；-s 排序节点方便对比
+          dtc -f -s -I dtb -O dts -o out/meson-gxl-s905l3b-m302a.dts \
             dtb/original/meson-gxl-s905l3b-m302a.dtb
+          # 删除 __fixups__ 块（overlay 元数据，会产生非法节点名）
+          sed -i '/__fixups__/,/}/d' out/meson-gxl-s905l3b-m302a.dts
 
       - name: Check output files
         run: |
